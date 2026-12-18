@@ -425,6 +425,8 @@ function ResultJson({ value }: { value: unknown }) {
    MAIN APP
 ========================= */
 
+ const API_BASE_URL = "https://releaseguard-24fm.onrender.com"; 
+
 function App() {
   const [activePage, setActivePage] = useState("Overview");
 
@@ -436,7 +438,7 @@ function App() {
   const [backendOnline, setBackendOnline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
+  
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -511,28 +513,28 @@ function App() {
      API REQUEST HELPER
   ========================= */
 
-  const request = useCallback(
-    async (url: string, options?: RequestInit) => {
-      const response = await fetch(url, {
-        ...options,
-        headers: {
-          "Content-Type": "application/json",
-          ...(options?.headers || {})
-        }
-      });
-
-      const result = await response.json().catch(() => ({}));
-
-      if (!response.ok || result.success === false) {
-        throw new Error(
-          result.message || `Request failed (${response.status})`
-        );
+   const request = useCallback(
+  async (url: string, options?: RequestInit) => {
+    const response = await fetch(`${API_BASE_URL}${url}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options?.headers || {})
       }
+    });
 
-      return result;
-    },
-    []
-  );
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || result.success === false) {
+      throw new Error(
+        result.message || `Request failed (${response.status})`
+      );
+    }
+
+    return result;
+  },
+  []
+);
 
   /* =========================
      LOAD DASHBOARD
@@ -1398,11 +1400,12 @@ function App() {
         )}
 
         {!backendOnline && !loading && (
-          <div className="warning-banner">
-            Backend is not reachable. Start the backend server
-            on port 5000.
-          </div>
-        )}
+  <div className="warning-banner">
+    Backend is not reachable. Please check the backend
+    server or deployment status.
+  </div>
+)}
+
 
         {loading ? (
           <div className="loading-state">
